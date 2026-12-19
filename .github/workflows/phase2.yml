@@ -25,7 +25,7 @@ jobs:
       - name: Install Phase 2 package and dependencies
         run: |
           python -m pip install pip==26.0.1
-          python -m pip install -e .
+          python -m pip install -e . -c constraints.txt
 
       - name: Run Phase 2 test suite
         run: pytest tests/phase2 -q

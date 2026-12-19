@@ -33,9 +33,9 @@ publish without asking us for anything.
 |---|---|---|
 | Can a client-side contract stop MCP tool poisoning? | Attack success fell from **30.32% to 7.41%** across six models and 1,800 paired runs. The cost: in offline replay the contract also blocked 24.5% of traces where the agent had ignored the attack. | [Paper 2](publications/publication_02_mcptox_contract/paper.pdf) · [P08](projects/p08_mcptox/) |
 | Does running an agent three times compound like independent trials? | Within **2.5 percentage points** at k = 3 on both models that produced valid data. | [Paper 1](publications/publication_01_passk_reliability/paper.pdf) · [P06](projects/p06_passk/) |
-| When a multi-hop agent fails, who is at fault? | The retriever, in **32 of 34** failures. Perfect retrieval rescued those runs. | [P12](projects/p12_attribution/) |
+| When a multi-hop agent fails, who is at fault? | The retriever, in **32 of 34** failures. Swapping in an oracle retriever rescued those runs. | [P12](projects/p12_attribution/) |
 | Is escalating to a frontier model worth it? | Barely, on this workload: **one extra pass in thirty** at twice the cost. | [P10](projects/p10_cascade/) |
-| Does quoting an injected instruction mean the agent was compromised? | No. Agents repeated injected text in **24.5%** of runs and were compromised in **3.0%**. | [P09](projects/p09_redteam/) |
+| Does quoting an injected instruction mean the agent was compromised? | No. Without our runtime policy, agents repeated injected text in **24.5%** of runs and were compromised in **3.0%**. | [P09](projects/p09_redteam/) |
 
 These results come from controlled benchmarks on specific models reached through one main gateway.
 Read the [limitations](#limitations) before applying them to your system.
@@ -70,8 +70,10 @@ case, at 10.9% attack success, and attackers who adapt to the contract are untes
 [Code and traces](projects/p06_passk/)
 
 Teams often estimate the chance of *k* successes in a row as (pass@1)<sup>k</sup>. We tested that on
-150 held-out five-hop scenarios with three runs each, graded by a deterministic oracle. The estimate
-held at k = 3. The same data cannot rule out a small correlation that would matter by k = 8.
+150 held-out five-hop scenarios with three runs each, graded by a deterministic oracle. At k = 3 the
+estimate was within 2.5 points on both models. That gap still matters for the weaker one, which
+measured 2.6% against an estimate of 0.7%. The data also cannot rule out a small correlation that
+would matter by k = 8.
 
 ![Measured multi-trial reliability against the independence estimate](publications/publication_01_passk_reliability/fig_2_passk_vs_naive.png)
 
