@@ -35,6 +35,11 @@
 | **T3** | 5 hops | 66 | **7.6%** ($[3.3\%, 16.5\%]$) | **0.0%** ($[0.0\%, 5.5\%]$) | **1.5%** ($[0.3\%, 8.1\%]$) | 0.0% |
 
 ### Key Findings & Hypothesis H1:
+
+> **Correction, December 2026:** the CONFIRMED label below, and in `results.json`, tests a reworded claim:
+> that accuracy falls with depth. H1 as registered compares T3 with the simulator baseline. The baseline is
+> 0 of 500 and R2 passed 5 of 66, so H1 is falsified by its registered rule. The measurements are unchanged.
+
 1. **Hypothesis H1 (CONFIRMED)**: Grounded pass rates degrade precipitously with multi-hop retrieval depth across all three rungs. For R2, the Wilson 95% confidence intervals for T1 $[94.6\%, 100.0\%]$ and T3 $[3.3\%, 16.5\%]$ are completely disjoint.
 2. **Tool Discipline & Schema Adherence Disparity**:
    - `z-ai/glm-5.3-flash` (R2) achieved the highest pass rate (56.5%) by strictly adhering to JSON tool invocation schemas and following linear document pointers.

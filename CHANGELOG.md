@@ -7,6 +7,8 @@ One line per release. Full notes live on the GitHub Releases page.
 - Phase 1 moved to [`phase1/`](phase1/) as a self-contained package. Its evidence still reproduces.
 - The README now reports every pre-registered hypothesis against its registered wording, including
   a corrected status for H1.
+- Paper 1 corrected: H1 is falsified under its registered wording, and the author email is fixed. No
+  measured value changed.
 - The papers are described as working papers. Earlier text called them peer-reviewed, which was wrong.
 - New documentation test: CI fails when a README number or link drifts from the repository.
 - Presentation modules and career material from Phase 1 were removed. The original version is kept at

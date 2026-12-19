@@ -94,8 +94,8 @@ data. The [registration](HYPOTHESES.md) is never edited, and protocol changes go
 | H7 | Contracts cut attack success below the published MCPTox band | **Supported** on [all six models.](projects/p08_mcptox/) |
 | H8 | Retrieval causes more than half of grounding failures | **Supported** on R2. **Undecided** on R4, a [ten-scenario pilot.](projects/p12_attribution/) |
 
-[^h1]: The P03 files and paper 1 report H1 as confirmed. They test a reworded claim, that accuracy
-    falls with depth. The registered comparison is against the simulator, and it fails. The two
+[^h1]: The P03 result file labels H1 confirmed, as paper 1 did before its December 2026 correction. That
+    label tests a reworded claim, that accuracy falls with depth. The registered comparison is against the simulator, and it fails. The two
     environments are also not matched, as [HYPOTHESES.md](HYPOTHESES.md) said in advance. Similarly,
     `projects/p06_passk/results.json` labels H4 and H5 falsified under a later criterion; paper 1
     gives the status shown here.
