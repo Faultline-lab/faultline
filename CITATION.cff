@@ -5,8 +5,32 @@ abstract: "A reproducible research workbench for evaluating autonomous AI agent 
 authors:
   - family-names: "Sawarkar"
     given-names: "Samir"
+    affiliation: "Faultline Labs"
 date-released: 2026-09-18
-repository-code: "https://github.com/samirsawarkar/faultline-ai-reliability"
+repository-code: "https://github.com/Faultline-lab/faultline"
 license: "MIT"
 version: "0.32.0"
 type: software
+keywords:
+  - AI agents
+  - reliability
+  - evaluation
+  - Model Context Protocol
+  - tool poisoning
+references:
+  - type: unpublished
+    title: "Runtime Provenance Contracts for Mitigating Tool Poisoning in MCP Agents: A Paired Evaluation on MCPTox Across Six Models"
+    authors:
+      - family-names: "Sawarkar"
+        given-names: "Samir"
+        affiliation: "Faultline Labs"
+    year: 2026
+    url: "https://github.com/Faultline-lab/faultline/tree/main/publications/publication_02_mcptox_contract"
+  - type: unpublished
+    title: "Multi-Trial Reliability and Failure Concentration in Multi-Hop AI Agents: Grounding Collapse, Failure Taxonomy, and Evaluator Calibration"
+    authors:
+      - family-names: "Sawarkar"
+        given-names: "Samir"
+        affiliation: "Faultline Labs"
+    year: 2026
+    url: "https://github.com/Faultline-lab/faultline/tree/main/publications/publication_01_passk_reliability"

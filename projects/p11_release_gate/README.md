@@ -73,7 +73,7 @@ Parameters for $n=30$ on baseline min pass 0.6000, max malformed 0.0000:
 ---
 
 ## CI Stub Drills & Automation
-Workflow [`.github/workflows/release-gate.yml`](file:///.github/workflows/release-gate.yml) implements two jobs:
+Workflow [`.github/workflows/release-gate.yml`](../../.github/workflows/release-gate.yml) implements two jobs:
 1. `gate-stub` (Runs on every `push` and `pull_request` at **$0**):
    - Drill 1: `run.py --model stub:solver --band band_stub.json` $\to$ expects **PASS** (exit 0).
    - Drill 2: `run.py --model stub:wrong_answer --band band_stub.json` $\to$ asserts **FAIL** (exit 2).
@@ -84,7 +84,7 @@ Workflow [`.github/workflows/release-gate.yml`](file:///.github/workflows/releas
 ---
 
 ## Centralized Model Ladder & Technical Debt
-- **Single Source of Truth**: [`faultline_p2/models.json`](file:///Volumes/SamirDrive/Development/FAULTLINE/faultline_p2/models.json) defines rungs R1–R6, model identifiers, providers (`aicredits`), and prices. [`faultline_p2/config.py`](file:///Volumes/SamirDrive/Development/FAULTLINE/faultline_p2/config.py) loads `MODEL_LADDER` directly from this JSON.
+- **Single Source of Truth**: [`faultline_p2/models.json`](../../faultline_p2/models.json) defines rungs R1–R6, model identifiers, providers (`aicredits`), and prices. [`faultline_p2/config.py`](../../faultline_p2/config.py) loads `MODEL_LADDER` directly from this JSON.
 - **Tracked Technical Debt**: Prior runners (`projects/p06_passk/run.py` and `projects/p12_attribution/run.py`) maintain duplicate inline `RUNG_CONFIG` / `DEFAULT_RUNGS` dictionaries. These remain untouched per phase isolation rules and should be consolidated in a future cleanup.
 
 ---

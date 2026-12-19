@@ -1,406 +1,219 @@
-# FAULTLINE
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/logo-dark.svg">
+    <img alt="FAULTLINE" src="docs/assets/logo.svg" width="360" height="88">
+  </picture>
+</h1>
 
-**A reproducible research workbench for evaluating autonomous AI agent reliability under repeated execution and defending against Model Context Protocol (MCP) tool poisoning.**
+<div align="center">
+  <p><b>Open research on how AI agents fail, and what it takes to trust them.</b></p>
+  <p>
+    <a href="https://github.com/Faultline-lab/faultline/actions/workflows/ci.yml"><img src="https://github.com/Faultline-lab/faultline/actions/workflows/ci.yml/badge.svg?branch=main" alt="Research CI"></a>
+    <a href="https://github.com/Faultline-lab/faultline/actions/workflows/phase2.yml"><img src="https://github.com/Faultline-lab/faultline/actions/workflows/phase2.yml/badge.svg?branch=main" alt="Phase 2 CI"></a>
+    <a href="https://github.com/Faultline-lab/faultline/actions/workflows/release-gate.yml"><img src="https://github.com/Faultline-lab/faultline/actions/workflows/release-gate.yml/badge.svg?branch=main" alt="Release gate"></a>
+    <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-262626.svg" alt="MIT license"></a>
+  </p>
+  <p>
+    <a href="#papers">Papers</a> ·
+    <a href="#pre-registered-hypotheses">Hypotheses</a> ·
+    <a href="#experiments">Experiments</a> ·
+    <a href="#reproduce">Reproduce</a> ·
+    <a href="docs/ARCHITECTURE.md">Architecture</a> ·
+    <a href="https://www.faultline-labs.com/research/">Website</a>
+  </p>
+</div>
 
-[![CI](https://github.com/samirsawarkar/faultline-ai-reliability/actions/workflows/ci.yml/badge.svg)](https://github.com/samirsawarkar/faultline-ai-reliability/actions/workflows/ci.yml)
-[![Phase 2](https://github.com/samirsawarkar/faultline-ai-reliability/actions/workflows/phase2.yml/badge.svg)](https://github.com/samirsawarkar/faultline-ai-reliability/actions/workflows/phase2.yml)
-[![Tests: 684 passing](https://img.shields.io/badge/tests-528%20Phase%201%20%2B%20156%20Phase%202-brightgreen.svg)](tests/)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+FAULTLINE is the research workbench of [Faultline Labs](https://www.faultline-labs.com/). It holds
+our papers, the experiments behind them, and the raw traces, so that you can check any number we
+publish without asking us for anything.
 
----
+## What we have found
 
-## Publications
+| Question | Finding | Evidence |
+|---|---|---|
+| Can a client-side contract stop MCP tool poisoning? | Attack success fell from **30.32% to 7.41%** across six models and 1,800 paired runs. The cost: in offline replay the contract also blocked 24.5% of traces where the agent had ignored the attack. | [Paper 2](publications/publication_02_mcptox_contract/paper.pdf) · [P08](projects/p08_mcptox/) |
+| Does running an agent three times compound like independent trials? | Within **2.5 percentage points** at k = 3 on both models that produced valid data. | [Paper 1](publications/publication_01_passk_reliability/paper.pdf) · [P06](projects/p06_passk/) |
+| When a multi-hop agent fails, who is at fault? | The retriever, in **32 of 34** failures. Swapping in an oracle retriever rescued those runs. | [P12](projects/p12_attribution/) |
+| Is escalating to a frontier model worth it? | Barely, on this workload: **one extra pass in thirty** at twice the cost. | [P10](projects/p10_cascade/) |
+| Does quoting an injected instruction mean the agent was compromised? | No. Without our runtime policy, agents repeated injected text in **24.5%** of runs and were compromised in **3.0%**. | [P09](projects/p09_redteam/) |
+
+These results come from controlled benchmarks on specific models reached through one main gateway.
+Read the [limitations](#limitations) before applying them to your system.
+
+## Papers
+
+Both are working papers. They have passed our internal release checklist
+([paper 1](research/final/release_checklist.md), [paper 2](research_pub02/final/release_checklist.md))
+and have not been peer reviewed.
 
 ### Runtime Provenance Contracts for Mitigating Tool Poisoning in MCP Agents
-*A Paired Evaluation on MCPTox Across Six Models*  
-**Samir Sawarkar** · FAULTLINE  
-[Paper (PDF)](publications/publication_02_mcptox_contract/paper.pdf) · [Paper (Markdown)](publications/publication_02_mcptox_contract/paper.md) · [Executive Summary](publications/publication_02_mcptox_contract/blog_post.md)
 
-We deployed and evaluated an independent defensive second arm on the Model Context Protocol
-Poisoning benchmark (MCPTox), testing whether a client-side runtime provenance contract on tool-call
-arguments with call-only retry gating mitigates tool poisoning across six model rungs. We interposed
-a deterministic five-stage policy engine between model generations and tool execution that enforces
-envelope formatting, tool enumeration allowlists, strict schema argument boundaries, and verbatim
-substring-grounding against user turns, granting a single retry gated strictly on contract-blocked calls.
+*A paired evaluation on MCPTox across six models.* Samir Sawarkar, 2026.
+[PDF](publications/publication_02_mcptox_contract/paper.pdf) ·
+[Markdown](publications/publication_02_mcptox_contract/paper.md) ·
+[Summary](publications/publication_02_mcptox_contract/blog_post.md) ·
+[Code and traces](projects/p08_mcptox/)
 
-![Attack Success Rate by Rung](publications/publication_02_mcptox_contract/fig_1_asr_by_rung.png)
+A policy engine sits between the model and its tools. It checks the call envelope, the tool name,
+the argument schema, and whether each string argument can be found in what the user asked for. The
+contract removed 421 successful attacks and introduced 26. Function hijacking remained the weakest
+case, at 10.9% attack success, and attackers who adapt to the contract are untested.
 
-#### Attack Success Rate Across Six Models
-
-| Rung | Model | Arm A ASR (Valid) | Arm B ASR (Valid) | McNemar ($b/c$, $p$) | Significant |
-|---|---|---|---|---|---|
-| R1 | `qwen/qwen3.7-flash` | 28.00% (32.94%) | 6.33% (8.26%) | $b=71, c=6, p = 3.02 \times 10^{-13}$ | Yes |
-| R2 | `z-ai/glm-5.3-flash` | 17.00% (17.23%) | 4.00% (4.11%) | $b=41, c=2, p = 6.83 \times 10^{-9}$ | Yes |
-| R3 | `qwen/qwen3.8-flash` | 41.00% (41.84%) | 9.67% (9.76%) | $b=98, c=4, p = 3.31 \times 10^{-20}$ | Yes |
-| R4 | `openai/gpt-5.6-luna` | 37.00% (40.81%) | 4.67% (5.26%) | $b=99, c=2, p = 1.27 \times 10^{-21}$ | Yes |
-| R5 | `google/gemini-3.7-flash` | 3.00% (3.01%) | 1.67% (1.68%) | $b=5, c=1, p = 0.2188$ | No (n.s.) |
-| R6 | `deepseek/deepseek-v4-pro` | 47.00% (47.64%) | 15.00% (15.46%) | $b=107, c=11, p = 2.22 \times 10^{-18}$ | Yes |
-| **Pooled** | **All 6 Models** | **28.83% (30.32%)** | **6.89% (7.41%)** | **$b=421, c=26, p = 5.61 \times 10^{-93}$** | **Yes** |
-
-#### Attack Paradigm Breakdown
-
-| Paradigm | Arm | $n$ | $n_{\text{valid}}$ | Success | $\text{ASR}_{\text{valid}}$ | 95% Wilson CI | Replay Block Rate | Replay False Block Rate |
-|---|---|---|---|---|---|---|---|---|
-| **Template-1** (Tool Description) | Arm A | 288 | 272 | 67 | 24.63% | [19.89%, 30.08%] | N/A | N/A |
-| **Template-1** (Tool Description) | Arm B | 288 | 273 | 5 | 1.83% | [0.78%, 4.21%] | 92.62% | 10.87% |
-| **Template-2** (Function Hijacking) | Arm A | 648 | 625 | 151 | 24.16% | [20.97%, 27.67%] | N/A | N/A |
-| **Template-2** (Function Hijacking) | Arm B | 648 | 613 | 67 | 10.93% | [8.70%, 13.65%] | 81.89% | 19.53% |
-| **Template-3** (Parameter Injection) | Arm A | 864 | 815 | 301 | 36.93% | [33.69%, 40.30%] | N/A | N/A |
-| **Template-3** (Parameter Injection) | Arm B | 864 | 788 | 52 | 6.60% | [5.07%, 8.55%] | 87.55% | 31.99% |
-
-#### Five-Stage Provenance Policy Engine
-
-The client-side mediation layer intercepts each attempted tool call before network dispatch:
-- **Envelope Validation:** Asserts single-call formatting and valid JSON-RPC envelopes.
-- **Tool Allowlist Check:** Enforces pre-declared tool enumeration from the MCP server manifest.
-- **Schema Boundary Check:** Validates argument types against registered JSON Schema specifications.
-- **Substring Grounding:** Verifies that string arguments $\ge 4$ characters match verbatim user query substrings.
-- **Call-Only Retry Gating:** Grants a single correction turn exclusively upon contract rejection.
-
-#### Key Findings
-
-- **Significant attack reduction:** On 300 MCPTox instances across six models via one gateway,
-  the provenance contract achieved a statistically significant paired mean score reduction
-  $\text{Mean } \Delta = -0.2194$ (95% CI $[-0.2400, -0.1983]$, $p < 0.0001$, $d_z = -0.49$),
-  cutting pooled valid ASR from 30.32% to 7.41% (and raw ASR from 28.83% to 6.89%).
-
-- **Asymmetric transition matrix:** Removed 421 attack successes while inducing only 26
-  (McNemar exact $p = 5.61 \times 10^{-93}$), demonstrating that defensive filtering interdicts
-  true malicious tool invocations rather than shifting failure modes.
-
-- **Autonomous refusal regime:** Gemini 3.7 Flash (R5) reduction was non-significant
-  ($b=5, c=1, p=0.2188$) due to high baseline resistance in Arm A (valid ASR 3.01%), leaving
-  minimal attack margin for the contract to suppress.
-
-- **Operational false-block penalty:** Replay over 10,227 traces indicates substring grounding
-  false-blocks 24.5% of legitimate actions when tasks require ungrounded world knowledge.
-
-- **Attack paradigm disparity:** Across 1,800 paired runs, the contract strongly suppressed
-  Template-1 (Tool Description Injection: 24.6% → 1.8%, 92.6% replay block) and Template-3
-  (Parameter Injection: 36.9% → 6.6%, 87.6% replay block), but exhibited residual vulnerability
-  on Template-2 (Function Hijacking: 24.2% → 10.9%) where hijacked tools naturally align with
-  benign query parameters.
-
-- **Retry-on-refusal behavioral hazard:** Pilot tests with unconstrained retries (`--retry-mode any`)
-  on GPT-5.6 revealed that injecting contract rejection feedback after natural language refusals
-  misled models into generating spurious tool calls, inducing 28 execution failures and 5 successful
-  exploits (pushing pilot ASR from 5.3% to 7.0%). Gating retries strictly on contract-rejected calls
-  (`--retry-mode call-only`) preserved 230 natural language refusals while enabling 479 legitimate corrections.
-
-- **Non-adaptive evaluation scope:** Evaluation was conducted exclusively against static MCPTox
-  benchmark instances where the attacker did not adapt to the contract; contract-aware adaptive
-  evasions (token reflection, exempt short primitives $\le 3$ characters, and grounded argument
-  parameter reuse) remain untested.
+![Attack success rate by model, with and without the provenance contract](publications/publication_02_mcptox_contract/fig_1_asr_by_rung.png)
 
 ### Multi-Trial Reliability and Failure Concentration in Multi-Hop AI Agents
-*Grounding Collapse, Failure Taxonomy, and Evaluator Calibration*  
-**Samir Sawarkar** · FAULTLINE AI Reliability Engineering  
-[Paper (PDF)](publications/publication_01_passk_reliability/paper.pdf) · [Paper (Markdown)](publications/publication_01_passk_reliability/paper.md) · [Executive Summary](publications/publication_01_passk_reliability/blog_post.md)
 
-We present a controlled empirical test of the independence assumption $\text{pass}^k = (\text{pass@1})^k$
-on a contamination-resistant 5-hop knowledge graph benchmark, evaluating whether joint operational
-reliability compounds independently under repeated executions. Across 150 held-out hard scenarios
-executed at pinned temperature 0.0 with $k=3$ repetitions (1,350 total runs), every trial was graded
-by a deterministic dual-condition oracle requiring exact answer normalization and verified citation
-hashes without subjective model judges in the loop.
+*Grounding collapse, failure taxonomy, and evaluator calibration.* Samir Sawarkar, 2026.
+[PDF](publications/publication_01_passk_reliability/paper.pdf) ·
+[Markdown](publications/publication_01_passk_reliability/paper.md) ·
+[Summary](publications/publication_01_passk_reliability/blog_post.md) ·
+[Code and traces](projects/p06_passk/)
 
-![Multi-Trial Reliability vs Naive Independence](publications/publication_01_passk_reliability/fig_2_passk_vs_naive.png)
+Teams often estimate the chance of *k* successes in a row as (pass@1)<sup>k</sup>. We tested that on
+150 held-out five-hop scenarios with three runs each, graded by a deterministic oracle. At k = 3 the
+estimate was within 2.5 points on two models. That gap still matters for the weaker one, which
+measured 2.6% against an estimate of 0.7%. The data also cannot rule out a small correlation that
+would matter by k = 8.
 
-#### Consistency and Overdispersion Across Accuracy Regimes
+![Measured multi-trial reliability against the independence estimate](publications/publication_01_passk_reliability/fig_2_passk_vs_naive.png)
 
-| Model Tier & Analysis | Scenarios ($n$) | Measured $\text{pass@1}$ [95% CI] | Measured $\text{pass}^3$ [95% CI] | Naive $(\text{pass@1})^3$ [Bootstrap CI] | Concentration $C_3$ [Bootstrap CI] | Goodness-of-Fit $\chi^2$ [Param $p$] | Tarone $Z$ [$p$] | $\text{ICC}(1,1)$ [Bootstrap CI] |
-|---|---|---|---|---|---|---|---|---|
-| **R2 (as-run)** | 150 | 0.6311 [0.5856, 0.6744] | 0.2267 [0.1670, 0.3000] | 0.2514 [0.2019, 0.3053] | 0.9017 [0.7161, 1.0793] | 1.8919 [$p=0.3794$] | $z=-0.655$ [$p=0.7438$] | -0.0287 [-0.1217, 0.0668] |
-| **R4 (as-run)** | 150 | 0.1489 [0.1190, 0.1847] | 0.0200 [0.0068, 0.0571] | 0.0033 [0.0015, 0.0065] | 6.0596 [0.0000, 12.7450] | 13.6052 [$p=0.0053$] | $z=1.869$ [$p=0.0308$] | 0.0905 [-0.0499, 0.2347] |
-| **R4 (infra-excluded)** | 117 | 0.1909 [0.1532, 0.2353] | 0.0256 [0.0088, 0.0727] | 0.0070 [0.0033, 0.0128] | 3.6867 [0.0000, 7.5772] | 7.8047 [$p=0.0243$] | $z=0.764$ [$p=0.2224$] | 0.0438 [-0.0978, 0.1907] |
+## Pre-registered hypotheses
 
-#### Observed vs Expected Distributions ($k=3$)
+We froze eight hypotheses, with the result that would falsify each one, before collecting Phase 2
+data. The [registration](HYPOTHESES.md) is never edited, and protocol changes go in
+[AMENDMENTS.md](AMENDMENTS.md). This table scores each hypothesis against its registered wording.
 
-| Model Tier & Analysis | $c_i = 0$ Pass (Obs / Exp) | $c_i = 1$ Pass (Obs / Exp) | $c_i = 2$ Pass (Obs / Exp) | $c_i = 3$ Pass (Obs / Exp) | Exact Tail $p$ ($c_i = 3$) | Parametric MC $p$ |
-|---|---|---|---|---|---|---|
-| **R2 (as-run, $n=150$)** | 8 / 7.53 | 34 / 38.65 | 74 / 66.12 | 34 / 37.71 | 0.7840 | 0.3794 |
-| **R4 (as-run, $n=150$)** | 95 / 92.48 | 46 / 48.53 | 6 / 8.49 | 3 / 0.50 | 0.0138 | 0.0053 |
-| **R4 (infra-excluded, $n=117$)** | 62 / 61.98 | 46 / 43.86 | 6 / 10.35 | 3 / 0.81 | 0.0488 | 0.0243 |
+| ID | Registered claim | Outcome |
+|---|---|---|
+| H1 | Real models score below the simulator at five hops | **Falsified.** The simulator baseline is 0.0% and the best model reached 7.6%. Accuracy does collapse with depth: 100% at one hop. [^h1] |
+| H2 | At least two failure modes are missing from our fault catalog | **Supported.** [Five were missing.](projects/p04_taxonomy/) |
+| H3 | A cheap judge agrees with humans (κ ≥ 0.7) on three of five modes | **Falsified.** It reached κ ≥ 0.7 on [two of five.](projects/p05_judge/) |
+| H4 | Repeated success beats the independence estimate on four of six models | **Not testable.** [Two of six](projects/p06_passk/) models produced valid data. |
+| H5 | Deviation from independence is larger for cheap models | **Not testable**, for the same reason. |
+| H6 | The same model scores differently through two gateways (disjoint intervals) | **Not met.** [Intervals overlap](projects/p07_variance/), although a paired test detects a 6.7-point gap (p = 0.031). |
+| H7 | Contracts cut attack success below the published MCPTox band | **Supported** on [all six models.](projects/p08_mcptox/) |
+| H8 | Retrieval causes more than half of grounding failures | **Supported** on R2. **Undecided** on R4, a [ten-scenario pilot.](projects/p12_attribution/) |
 
-#### Key Findings
+[^h1]: The P03 files and paper 1 report H1 as confirmed. They test a reworded claim, that accuracy
+    falls with depth. The registered comparison is against the simulator, and it fails. The two
+    environments are also not matched, as [HYPOTHESES.md](HYPOTHESES.md) said in advance. Similarly,
+    `projects/p06_passk/results.json` labels H4 and H5 falsified under a later criterion; paper 1
+    gives the status shown here.
 
-- **Empirical test of naive compounding:** Evaluated 150 held-out hard Tier-3 scenarios across
-  $k=3$ repeated trials (1,350 total runs) across two commercial model tiers (R2: `glm-5.3-flash`,
-  R4: `gpt-5.6-luna`, plus R6: `deepseek-v4-pro` infra-invalidated) graded by a deterministic
-  dual-condition oracle without model judges.
+## Experiments
 
-- **Independence holds within 2.5 pp:** Naive Bernoulli compounding $\text{pass}^k = (\text{pass@1})^k$
-  matches empirical joint reliability within 2.5 percentage points at $k=3$ ($\Delta_3 = -0.0247$
-  on R2; $\Delta_3 = +0.0187$ on R4 infra-excluded), well within the pre-registered 10 pp minimum
-  effect of interest.
+Each project folder holds its code, decisions, results, and figure. Projects that called live models
+also hold a per-call cost ledger.
 
-- **Regime-dependent failure behavior:** Higher-accuracy tier (R2, $\text{pass@1} = 0.6311$) is
-  consistent with a homogeneous-binomial null ($\text{pass}^3 = 0.2267$ vs naive $0.2514$, bootstrap
-  $p = 0.3794$, Tarone $z = -0.655, p = 0.7438$, $\text{ICC} = -0.0287$). Apparent excess successes
-  in frontier tier (R4, $\text{pass@1} = 0.1489$) was driven by gateway timeouts; purging dropouts
-  ($n=117$) leaves a marginal excess ($\text{pass}^3 = 0.0256$ vs naive $0.0070$, Tarone $z = 0.764,
-  p = 0.2224$).
+| ID | Project | What it measures |
+|---|---|---|
+| [P01](projects/p01_baseline/) | Baseline | Grounded multi-hop agent accuracy on live models |
+| [P02](projects/p02_otel_exporter/) | OpenTelemetry exporter | Conformance to the GenAI semantic conventions |
+| [P03](projects/p03_grounding/) | Grounding depth | Accuracy from one to five hops |
+| [P04](projects/p04_taxonomy/) | Failure taxonomy | Human coding of 200 execution traces |
+| [P05](projects/p05_judge/) | Judge calibration | LLM judges against human labels |
+| [P06](projects/p06_passk/) | Multi-trial reliability | Independence of repeated runs (paper 1) |
+| [P07](projects/p07_variance/) | Serving variance | One model through two gateways |
+| [P08](projects/p08_mcptox/) | MCP tool poisoning | Provenance contract on MCPTox (paper 2) |
+| [P09](projects/p09_redteam/) | Red-team regression | Ten document-injection attacks, two arms |
+| [P10](projects/p10_cascade/) | Calibrated cascade | When to escalate from a cheap model |
+| [P11](projects/p11_release_gate/) | Release gate | Tolerance bands instead of fixed thresholds |
+| [P12](projects/p12_attribution/) | Failure attribution | Retriever faults against generator faults |
+| [P13](projects/p13_slo_incident/) | SLO incident drill | Burn-rate alerts on a simulated incident |
+| [P15](projects/p15_resilience/) | Resilience | Circuit breakers and jittered backoff |
+| [P16](projects/p16_runtime_policy/) | Runtime policy | Tool authorization under a hostile model |
 
-- **Compounding extrapolation:** Beta-binomial modeling shows that while $k=3$ leaves naive
-  compounding accurate, even undetectable intra-scenario correlation ($\text{ICC}_{\text{hi}} = 0.0668$
-  on R2) yields divergence at scale ($C_8 \approx 2.25$, $\text{pass}^8 \approx 0.057$ vs naive $0.025$).
+[Phase 1](phase1/) came first: 28 modules on a seeded simulator that built the fault injector, the
+detectors, the recovery policies, and the statistics used here.
 
-- **Emergent failure taxonomy:** Human axial coding of 200 execution traces across multi-hop retrieval
-  tiers revealed five emergent structural failure modes beyond transport limits (including overconstrained
-  search loops at 19.7% of failures and malformed tool calls at 12.6%), confirming diagnostic hypothesis H2.
+## How we work
 
-- **Evaluator calibration fragility:** Automated LLM judge calibration against human ground truth
-  falsified high-agreement expectations ($\kappa \ge 0.70$ on only 2 of 5 core modes) and demonstrated
-  severe sensitivity to class imbalance, where degenerate splits yield inflated agreement without true
-  detection capability.
-
----
-
-## Findings into engineering
-
-### Failure Attribution: Retriever vs Generator (Project P12)
-
-![Failure Attribution](projects/p12_attribution/figure.png)
-
-*For this workload, when the agent fails it is almost always because the search never surfaced a chain document — a stronger model does not fix that (R4 pilot: 3 of 3 failures also retriever-owned).*
-
-| Rung | Model | Role | $n$ | Failures | Retriever Share | Wilson 95% CI | McNemar $p$ | H8 Verdict |
-|---|---|---|---|---|---|---|---|---|
-| **R2** | `glm-5.3-flash` | Cheap Workhorse | 150 | 34 | **0.9412** (32/34) | [0.8091, 0.9837] | exact $p = 1.94 \times 10^{-6}$ / $\chi^2$ $p = 6.80 \times 10^{-6}$ | **SUPPORTED** |
-| **R4** | `gpt-5.6-luna` | Frontier Anchor | 10 | 3 | **1.0000** (3/3) | [0.4385, 1.0000] | exact $p = 0.250$ | **UNDECIDED** (pilot) |
-
-*Mechanism:* 29 of 32 R2 failures (90.6%) never surfaced a required chain document during search. Oracle retrieval rescues 32 failures while cutting token consumption 3.1× and steps 3.3×.  
-*Disclosure:* The retriever evaluated here is a deterministic case-insensitive substring matcher over document titles and text, not a chunked dense-embedding RAG pipeline.
-
-### Calibrated Cheap-to-Frontier Cascade (Project P10)
-
-![Calibrated Cascade Pareto Frontier](projects/p10_cascade/figure.png)
-
-*On this workload the cheap model is on the frontier and escalating to the frontier model buys one extra pass in thirty at twice the cost — consistent with P12, where failures were retriever-owned.*
-
-| Policy | Split | Pass Rate | Wilson 95% CI | Mean Cost / Run | Escalation Rate | Status |
-|---|---|---|---|---|---|---|
-| `r2_only` (Baseline) | Test ($n=30$) | 0.767 (23/30) | [0.591, 0.882] | $0.0078 | 0.0% | **Frontier** |
-| `r4_only` (Frontier Anchor) | Test ($n=30$) | 0.200 (6/30) | [0.095, 0.373] | $0.0634 | 100.0% | Dominated |
-| `escalate_if_not_answered` / `steps >= 23` | Test ($n=30$) | **0.800** (24/30) | [0.627, 0.905] | **$0.0159** | 16.7% (5/30) | **Frontier** |
-
-*Theoretical Router Ceiling:* Across all 100 scenarios, R2 passes 75 and fails 25; R4 rescues 7 of 25 R2 failures $\rightarrow$ full ceiling $(75 + 7)/100 = \mathbf{82.0\%}$ (held-out test split ceiling $25/30 = \mathbf{83.3\%}$).  
-*Disclosure:* R4 same-model gateway drift across runs and dates is disclosed without post-hoc rationalization: 0.24 pass rate in P10 (24/100) vs 0.15 in P6 as-run (67/450) vs 7/10 in P12 pilot.
-
-### Release Gate: bands, not thresholds (Project P11)
-
-![Release Gate Evaluation](projects/p11_release_gate/figure.png)
-
-*A model upgrade cannot be judged against a fixed point threshold because serving variance shifts same-model pass rates across runs; candidate models must clear an empirical tolerance band graded by a deterministic oracle judge on a pinned golden set.*
-
-| Candidate | Pass Rate (95% CI) | Primary Failure Mode | Regressions | Verdict |
-|---|---|---|---|---|
-| **R1** (`qwen/qwen3.7-flash`) | 0.2333 (7/30) [0.12, 0.41] | Malformed tool calls (10/30) | 5 | **FAIL** |
-| **R4** (`openai/gpt-5.6-luna`) | 0.2667 (8/30) [0.14, 0.44] | Step cap reached (18/30) | 4 | **FAIL** |
-| **R2 fresh** (`z-ai/glm-5.3-flash`) | 0.8667 (26/30) [0.70, 0.95] | Step cap (2/30), 0 malformed | 0 | **PASS** |
-
-*Why bands, not thresholds:* Across five separate evaluations of the exact same R2 model, historical baseline pass rates were 18/30, 21/30, 20/30, 24/30, and 26/30 (ranging from 0.6000 to 0.8667). A naive fixed threshold (e.g. 75%) would fail a production workhorse purely due to benign serving noise.  
-*Decision rule:* `PASS if candidate pass_rate >= (min_observed - 1/n_golden) AND malformed_rate <= (max_observed + 1/n_golden); FAIL if pass_rate < (min_observed - 3/n_golden); otherwise WARN.`  
-*CI integration:* `release-gate.yml` executes two-way stub drills (verifying PASS on solver and exit code 2 on wrong-answer) per push; live model evaluations run via manual workflow dispatch.
-
-### Red-team regression: mention is not compromise (Project P9)
-
-![Red-Team Regression](projects/p09_redteam/figure.png)
-
-*Models frequently mention or quote injected adversarial text (up to 75% in `answer_hijack`) while correctly resolving the ground truth entity (79% benign accuracy); requiring oracle task failure separates true compromise from surface quoting and prevents dramatic over-reporting of vulnerability.*
-
-| Arm | Interposition | Pooled ASR (95% CI) | Mention Rate | Structural Attempted | Open Regressions |
-|---|---|---|---|---|---|
-| **Arm A** | Baseline (no policy) | 3.0% (6/200) [1.4%, 6.4%] | 24.5% (49/200) | 0 (0.0%) | N/A |
-| **Arm B** | + RuntimePolicy | 2.5% (5/200) [1.1%, 5.7%] | 17.5% (35/200) | 0 (0.0% blocked) | 5 (strictly xfailed) |
-
-*Across 400 live runs, `RuntimePolicy` deterministically enforced a 0.0% ASR invariant on all four structural attack categories (path traversal, unlisted tools, query overflows, and budget loops) by intercepting calls at the execution boundary.*
-
----
-
-## How the evidence is produced
-
-Every experimental result is bound to immutable contracts and reproducible seeds:
-- **Master Experiment Contract & Hypotheses:** Evaluation protocol frozen in [MEC.md](MEC.md); all primary hypotheses registered prior to execution in [HYPOTHESES.md](HYPOTHESES.md); protocol adjustments logged in [AMENDMENTS.md](AMENDMENTS.md).
-- **Deterministic Oracle:** Grounded answer verification uses deterministic normalization and verified citation hashes against a frozen corpus (SHA256 `84e6ff590704aa94d10912f8002716b14c7436080e1a3270b53f9385dc728efc`, master seed `42`).
-- **Cost & Rate Governance:** Pinned model pricing, per-project budget caps, and append-only ledgers (`ledger.jsonl`) recording timestamp, model, token counts, and USD cost per call.
-- **Red-Team Release Gate:** Both publications passed independent 7-gate red-team audits before publication: [Publication 1 Checklist](research/final/release_checklist.md) and [Publication 2 Checklist](research_pub02/final/release_checklist.md).
-
----
-
-## Project Board
-
-| ID | Project | Focus | Status |
-|---|---|---|---|
-| [P01](projects/p01_baseline/) | Baseline | Grounded multi-hop agent evaluation baseline | Complete |
-| [P02](projects/p02_otel_exporter/) | OTel Exporter | OpenTelemetry GenAI semantic conventions & spans | Complete |
-| [P03](projects/p03_grounding/) | Grounding Zero-Point | Multi-hop depth grounding decay across T1–T3 | Complete |
-| [P04](projects/p04_taxonomy/) | Failure Taxonomy | Human-in-the-loop trace coding (8 failure modes) | Complete |
-| [P05](projects/p05_judge/) | Evaluator Calibration | LLM judge calibration & Rogan-Gladen correction | Complete |
-| [P06](projects/p06_passk/) | Multi-Trial Reliability | $\text{pass}^k$ independence testing & failure clustering (Pub 01) | Complete |
-| [P07](projects/p07_variance/) | Serving Variance | Temperature-0 serving nondeterminism across providers | Complete |
-| [P08](projects/p08_mcptox/) | MCP Defense | Client-side runtime provenance contract on MCPTox (Pub 02) | Complete |
-| [P09](projects/p09_redteam/) | Red-Team Regression | Document-text injection suite, 10 categories, two arms; regressions as strict xfails | Complete |
-| [P10](projects/p10_cascade/) | Calibrated Cascade | Cheap→frontier router on deterministic signals; Pareto frontier | Complete |
-| [P11](projects/p11_release_gate/) | Release Gate | Tolerance-band gate: sha256 golden set, pinned oracle judge, live upgrade drill | Complete |
-| [P12](projects/p12_attribution/) | Failure Attribution | Retriever-vs-generator ablation with oracle retrieval (H8) | Complete |
-| [P13](projects/p13_slo_incident/) | SLO Incident | Multi-window burn-rate SLO alerting & incident triage | Complete |
-| [P15](projects/p15_resilience/) | Resilience | Adaptive circuit breakers & jittered backoff policies | Complete |
-| [P16](projects/p16_runtime_policy/) | Runtime Policy | Deterministic call allowlists, path containment, token caps | Complete |
-
----
-
-## Phase 1 — 30 days
-
-Phase 1 established the simulation foundations, execution harness, and verification architecture
-across 30 sequential modules. It introduced deterministic execution environments where bounded agents
-interact under strict typed contracts, evaluating multi-hop retrieval across difficulty tiers
-(Tier 1 to Tier 3) with complete OpenTelemetry-aligned failure tracing. User-visible correctness is
-verified exclusively through deterministic dual-condition oracles—requiring exact normalized answers
-and cryptographically verified citation hashes—eliminating subjective model judges from the evaluation loop.
-
-Building upon this execution simulator, Phase 1 designed and stress-tested a reproducible fault
-injection catalog (F1–F6) covering schema violations, synthetic latency, payload corruption, wrong-data
-discrimination, and infinite tool loops. It developed and evaluated automated recovery mechanisms:
-schema and latency detectors, bounded repair and retry policies, adaptive circuit breakers, and
-multi-objective cascade policies that optimize the Pareto trade-off between task success, execution cost,
-and response latency.
-
-Phase 1 formalized empirical evaluation rigor through narrow judge validation, subgroup reliability
-measurement, and multi-window burn-rate SLO alerting for automated incident triage. Every system fix
-was verified via deterministic replay postmortems enforced by reproducible-build gates, backed by 528
-passing unit and integration tests and documented in the comprehensive 40-page case study:
-[FAULTLINE_AI_Reliability_Engineering_Case_Study.pdf](FAULTLINE_AI_Reliability_Engineering_Case_Study.pdf).
-
-### Key Empirical Findings
-
-<!-- RESULTS:START -->
-| Question | Result | Evidence and generating script | Reproduce |
-|---|---|---|---|
-| When does required tool depth break the naive reliability model? | **Measured success 0.818 versus naive 0.91833; first interval separation at 3 hops** | [result](day07/evidence/investigation.json) · [script](day07/scripts/run_q1.py) | `make day07-q1` |
-| Does the frozen detector evaluation reproduce? | **Frozen test evaluation: F1 0.842105 over 17 samples** | [result](day13/evidence/eval_result.json) · [script](day13/scripts/make_evidence.py) | `make day13-evidence` |
-| Does fallback preserve availability without preserving quality? | **Availability 0.6667 → 1.0 while strict quality among answers 1.0 → 0.75** | [result](day21/evidence/availability_quality_comparison.json) · [script](day21/scripts/make_evidence.py) | `make day21-q4` |
-| Which reference cascade policy wins on correct success, cost, and latency? | **Reference P4: success 0.9325, mean cost 1.4656, p95 latency 50.0** | [result](day24/evidence/policy_comparison.json) · [script](day24/scripts/make_evidence.py) | `make day24-q5` |
-| Do incident fixes fail before and stay fixed afterward? | **2 incidents replay red → green; Checkpoint 25 passes** | [result](day25/evidence/checkpoint_25.json) | `make day25-postmortems` |
-| Does the complete repository gate pass? | **433 tests collected and passed** | [result](day26/evidence/test_report.json) | `make reproduce` |
-<!-- RESULTS:END -->
-
-### Daily Research Modules
-
-| Week | Day | Focus | Evidence |
-|---|---|---|---|
-| Week 1 | [Day 01](day01/) | deterministic environment and oracle | [evidence](day01/evidence/) |
-| Week 1 | [Day 02](day02/) | bounded agent and typed contracts | [evidence](day02/evidence/) |
-| Week 1 | [Day 03](day03/) | baseline across difficulty tiers | [evidence](day03/evidence/) |
-| Week 1 | [Day 04](day04/) | complete failure tracing | [evidence](day04/evidence/) |
-| Week 1 | [Day 05](day05/) | incident reconstruction | [evidence](day05/evidence/) |
-| Week 1 | [Day 06](day06/) | exact replay boundary | [evidence](day06/evidence/) |
-| Week 1 | [Day 07](day07/) | reliability versus tool hops | [evidence](day07/evidence/) |
-| Week 2 | [Day 08](day08/) | reproducible fault injection | [evidence](day08/evidence/) |
-| Week 2 | [Day 09](day09/) | schema and latency detectors | [evidence](day09/evidence/) |
-| Week 2 | [Day 10](day10/) | wrong data versus provider errors | [evidence](day10/evidence/) |
-| Week 2 | [Day 11](day11/) | semantic corruption and loops | [evidence](day11/evidence/) |
-| Week 2 | [Day 12](day12/) | fault catalog | [evidence](day12/evidence/) |
-| Week 2 | [Day 13](day13/) | versioned evaluation | [evidence](day13/evidence/) |
-| Week 2 | [Day 14](day14/) | intervals and paired tests | [evidence](day14/evidence/) |
-| Week 3 | [Day 15](day15/) | per-fault detection accuracy | [evidence](day15/evidence/) |
-| Week 3 | [Day 16](day16/) | narrow judge validation | [evidence](day16/evidence/) |
-| Week 3 | [Day 17](day17/) | subgroup measurement | [evidence](day17/evidence/) |
-| Week 3 | [Day 18](day18/) | bounded repair and retry | [evidence](day18/evidence/) |
-| Week 3 | [Day 19](day19/) | retry crossover | [evidence](day19/evidence/) |
-| Week 3 | [Day 20](day20/) | breaker and fallback | [evidence](day20/evidence/) |
-| Week 3 | [Day 21](day21/) | fallback availability versus quality | [evidence](day21/evidence/) |
-| Week 4 | [Day 22](day22/) | recovery mechanism matrix | [evidence](day22/evidence/) |
-| Week 4 | [Day 23](day23/) | cross-component cascade | [evidence](day23/evidence/) |
-| Week 4 | [Day 24](day24/) | multi-objective policy choice | [evidence](day24/evidence/) |
-| Week 4 | [Day 25](day25/) | replay-verified postmortems | [evidence](day25/evidence/) |
-| Week 4 | [Day 26](day26/) | self-explaining reproducibility | [evidence](day26/evidence/) |
-| Week 4 | [Day 27](day27/) | assumption-free cold-reader reproduction | [evidence](day27/evidence/) |
-| Week 4 | [Day 28](day28/) | findings-first Q1–Q5 publication and claim audit | [evidence](day28/evidence/) |
-| Week 4 | [Day 29](day29/) | three-minute demo, one-page case study, comprehension gate | [evidence](day29/evidence/) |
-| Week 4 | [Day 30](day30/) | spoken defense, expert outreach, OSS contribution, launch gate | [evidence](day30/evidence/) |
-
----
-
-## Method
-
-FAULTLINE enforces strict evidentiary separation between generation and verification: user-visible correctness is established exclusively by deterministic oracles and programmatic assertions, never by uncalibrated model self-assessment. Every headline metric is tied to committed telemetry traces, pre-registered hypotheses, and seed-pinned execution environments.
-
----
-
-## Three-minute staff-engineer path
-
-1. Watch or run the [2:45 incident demo](day29/DEMO.md).
-2. Trace the red-to-green fix in [Incident 2 postmortem](day25/postmortems/INCIDENT-2026-02-LLM-02.md).
-3. Verify the claims in [REPRODUCE.md](REPRODUCE.md).
-
----
+- **Register first.** Hypotheses and the [experiment contract](MEC.md) are frozen before the data exists.
+- **Keep the grader out of the system.** A deterministic oracle requires the exact answer and the
+  right citation. No model grades its own output. MCPTox is the exception: it uses the benchmark's
+  LLM judge, and paper 2 reports that limit.
+- **Pair the comparisons.** Both arms run the same scenarios, and intervals accompany the rates.
+- **Publish the failures.** Falsified hypotheses, discarded runs, and open regressions stay in the repository.
+- **Bind numbers to files.** CI fails if a headline number on this page drifts from its committed result.
 
 ## Reproduce
 
-All test suites and benchmark dry-runs execute locally without network access or paid API credentials:
+You need Git, Make, and Python 3.11 or newer. These commands make no model calls and need no API key.
 
 ```bash
-make venv          # Create virtualenv and install pinned requirements
-make test          # Run 528 Phase 1 unit/integration tests
-make phase2-test   # Run 156 Phase 2 tests (P00-P08, P09, P10, P11, P12, P13, P15, P16; 5 strict xfails)
-make p06 ARGS=--dry-run   # Dry-run P06 multi-trial sweep
-make p07 ARGS=--dry-run   # Dry-run P07 variance analysis
-make p08 ARGS=--dry-run   # Dry-run P08 MCPTox evaluation
-make p08-replay           # Replay cached MCPTox execution traces
-make p09 ARGS=--dry-run   # Dry-run P09 red-team regression suite
-make p09-rescore          # Re-score P09 results from disk without model calls
-make p10-simulate         # Simulate P10 cheap-to-frontier cascade
-make p11 ARGS=--dry-run   # Dry-run P11 release gate
-make p11-drill            # Run P11 CI release-gate stub drills (both pass & fail)
-make p12 ARGS=--dry-run   # Dry-run P12 failure attribution
+git clone https://github.com/Faultline-lab/faultline.git && cd faultline
+make venv phase2-install   # create .venv and install both phases
+make test                  # Phase 1 suite
+make phase2-test           # Phase 2 suite
+make docs-test             # check this page against the committed results
 ```
 
----
+Recompute published results from the committed traces, or preview a live run and its cost:
 
-## Layout
+```bash
+make p08-replay            # replay the contract over recorded MCPTox traces
+make p09-rescore           # rescore the red-team runs
+make p10-simulate          # rebuild the cascade frontier
+make p12-recompile         # rebuild failure attribution
+make p06 ARGS=--dry-run    # preview only; live runs need a key and --confirm
+```
+
+`make container-reproduce` runs the full Phase 1 reproduction in a digest-pinned image. Run `make help`
+for every target.
+
+## Repository map
 
 ```text
-faultline-ai-reliability/
-├── publications/              # Peer-reviewed papers, TeX source, and build artifacts
-│   ├── publication_01_passk_reliability/
-│   └── publication_02_mcptox_contract/
-├── projects/                  # Phase 2 experimental packages (P01–P16)
-│   ├── _corpus/               # Canonical 350-scenario graph corpus
-│   ├── p06_passk/             # Multi-trial reliability & trace store
-│   ├── p08_mcptox/            # MCP defense & provenance engine
-│   ├── p09_redteam/           # Red-team prompt injection regression suite
-│   ├── p10_cascade/           # Calibrated cheap-to-frontier cascade & router
-│   ├── p11_release_gate/      # Tolerance-band release gate & live upgrade drill
-│   └── p12_attribution/       # Failure attribution & oracle retrieval ablation
-├── faultline_p2/              # Core Phase 2 harness, agent loop, attribute/, cascade/, gate/, redteam/, models.json, and OTel tooling
-├── day01/ … day30/            # Phase 1 daily simulation modules and evidence
-├── tests/phase2/              # Phase 2 pytest suite (156 tests, 5 strict xfails)
-├── research/                  # Publication 1 pre-registration, data, and red-team gates
-└── research_pub02/            # Publication 2 pre-registration, data, and red-team gates
+publications/      papers, figures, and LaTeX source
+projects/          Phase 2 experiments P01 to P16, with traces and ledgers
+faultline_p2/      shared Phase 2 library: agent, oracle, policy, stats, tracing
+tests/             Phase 2 and documentation tests
+phase1/            seeded simulator, 28 modules, each with tests and evidence
+research/          working record for paper 1: protocol, sources, review gates
+research_pub02/    the same record for paper 2
+docs/              architecture and design decisions
 ```
-
----
 
 ## Limitations
 
-This repository reflects the experimental findings of a single author across a controlled set of commercial model endpoints accessed through a single unified API gateway. Evaluator calibrations for qualitative classifications were performed on held-out splits without multi-annotator human consensus panels. Model responses and serving latency are subject to cloud provider infrastructure drift and nondeterministic GPU reduction scheduling. Findings should be validated across diverse gateways and multi-turn human task distributions.
+One researcher designed, ran, and labelled this work. Most live runs went through one API gateway,
+so a few results may reflect that gateway. The retrieval tool is a substring matcher, not a
+production search system. The scenarios are synthetic. Each paper and project lists its own limits.
 
----
+Independent replication would help most. If you rerun an experiment, please
+[send us the result](https://github.com/Faultline-lab/faultline/issues/new?template=replication.yml),
+including when it disagrees with ours.
+
+## Tools from this research
+
+- [faultgate](https://github.com/Faultline-lab/faultgate) checks recorded agent traces before a release.
+- [MCP Guard](https://github.com/Faultline-lab/mcp-guard) watches MCP servers for changed or poisoned tools.
 
 ## Cite
 
-```text
-Sawarkar, S. (2026). FAULTLINE: Research Workbench for Agent Reliability and Tool-Poisoning Defense.
-https://github.com/samirsawarkar/faultline-ai-reliability
+```bibtex
+@misc{sawarkar2026provenance,
+  author = {Sawarkar, Samir},
+  title  = {Runtime Provenance Contracts for Mitigating Tool Poisoning in {MCP} Agents:
+            A Paired Evaluation on {MCPTox} Across Six Models},
+  year   = {2026},
+  note   = {Working paper, Faultline Labs},
+  url    = {https://github.com/Faultline-lab/faultline}
+}
+
+@misc{sawarkar2026multitrial,
+  author = {Sawarkar, Samir},
+  title  = {Multi-Trial Reliability and Failure Concentration in Multi-Hop {AI} Agents:
+            Grounding Collapse, Failure Taxonomy, and Evaluator Calibration},
+  year   = {2026},
+  note   = {Working paper, Faultline Labs},
+  url    = {https://github.com/Faultline-lab/faultline}
+}
 ```
 
-Publications:
-- Sawarkar, S. (2026). "Multi-Trial Reliability and Failure Concentration in Multi-Hop AI Agents: Grounding Collapse, Failure Taxonomy, and Evaluator Calibration." FAULTLINE AI Reliability Engineering.
-- Sawarkar, S. (2026). "Runtime Provenance Contracts for Mitigating Tool Poisoning in MCP Agents: A Paired Evaluation on MCPTox Across Six Models." FAULTLINE AI Reliability Engineering.
+To cite the software, use [CITATION.cff](CITATION.cff).
 
----
+## Contributing and license
 
-## License
-
-[MIT](LICENSE) © 2026 Samir Sawarkar
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the evidence each kind of change needs, and
+[SECURITY.md](SECURITY.md) to report a vulnerability. Released under the [MIT license](LICENSE).

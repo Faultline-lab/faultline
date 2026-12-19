@@ -17,7 +17,7 @@ concurrency:
 jobs:
   tests:
     name: full tests (Python ${{ matrix.python-version }})
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     strategy:
       fail-fast: false
@@ -35,14 +35,14 @@ jobs:
       - name: Install the resolved dependency lock
         run: |
           python -m pip install pip==26.0.1
-          python -m pip install -r requirements.txt
+          python -m pip install -r phase1/requirements.txt
 
-      - name: Run every isolated day suite
+      - name: Run every isolated Phase 1 suite
         run: make PY=python test
 
   research-reproduction:
     name: frozen eval + fast experiments + README traceability
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - name: Check out the exact commit
@@ -56,17 +56,17 @@ jobs:
       - name: Install the resolved dependency lock
         run: |
           python -m pip install pip==26.0.1
-          python -m pip install -r requirements.txt
+          python -m pip install -r phase1/requirements.txt
 
       - name: Run the CI-sized research reproduction
         run: make PY=python reproduce-fast
 
       - name: Require byte-identical committed evidence
-        run: git diff --exit-code -- day07/evidence day21/evidence day25/evidence day26/evidence day27/evidence
+        run: git diff --exit-code -- phase1/day07/evidence phase1/day21/evidence phase1/day25/evidence phase1/day26/evidence phase1/day27/evidence
 
   clean-container:
     name: digest-pinned clean-container reproduction
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
       - name: Check out the exact commit

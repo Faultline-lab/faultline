@@ -9,8 +9,8 @@ Pre-registered Hypothesis **H8**: *"Retrieval owns >50% of grounding failures; f
 
 ## Design
 Two matched arms evaluated across the exact 150 reserved hard-pool 5-hop scenarios (`r-0201` to `r-0350`) from Project P6:
-- **Arm A (Normal Agent)**: Standard [`ToolBox`](file:///Volumes/SamirDrive/Development/FAULTLINE/faultline_p2/agent/tools.py) where `search(query)` executes case-insensitive substring matching over corpus document titles and text, returning top-5 candidates with 500-character snippets.
-- **Arm B (Oracle Retrieval)**: [`OracleToolBox`](file:///Volumes/SamirDrive/Development/FAULTLINE/faultline_p2/attribute/oracle_toolbox.py) where `search(query)` ignores the model's query string and immediately returns all declared `traversal_sources` for the scenario as candidates with 500-character snippets. Because snippets contain the necessary chain facts, the model mostly answers directly from snippets and rarely calls lookup.
+- **Arm A (Normal Agent)**: Standard [`ToolBox`](../../faultline_p2/agent/tools.py) where `search(query)` executes case-insensitive substring matching over corpus document titles and text, returning top-5 candidates with 500-character snippets.
+- **Arm B (Oracle Retrieval)**: [`OracleToolBox`](../../faultline_p2/attribute/oracle_toolbox.py) where `search(query)` ignores the model's query string and immediately returns all declared `traversal_sources` for the scenario as candidates with 500-character snippets. Because snippets contain the necessary chain facts, the model mostly answers directly from snippets and rarely calls lookup.
 
 ### Attribution Rule
 Per scenario:

@@ -1,0 +1,27 @@
+name: Bug or wrong number
+description: Something does not run as documented, or a published number looks wrong.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: Remove API keys, tokens, and private traces before you post.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What is wrong
+      description: Link the file or paste the number.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Commit, operating system, and Python version
+    validations:
+      required: true
