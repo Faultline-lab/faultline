@@ -9,7 +9,7 @@ from urllib.parse import unquote
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-README = (ROOT / "README.md").read_text(encoding="utf-8")
+README = " ".join((ROOT / "README.md").read_text(encoding="utf-8").split())
 
 
 def load(path):
@@ -28,12 +28,20 @@ def pooled_asr(arm):
 
 def headline_phrases():
     p03 = load("projects/p03_grounding/results.json")["comparison"]["tier_breakdown"]
+    modes = load("projects/p04_taxonomy/results.json")
     p05 = load("projects/p05_judge/results.json")["hypotheses"]["H3"]
     p06 = load("projects/p06_passk/analysis.json")["hypotheses"]["H4"]["details_infra_excluded"]
     p07 = load("projects/p07_variance/results.json")
-    p08 = load("projects/p08_mcptox/analysis.json")["pooled"]["paired_comparison"]
+    p08_all = load("projects/p08_mcptox/analysis.json")["pooled"]
+    p08 = p08_all["paired_comparison"]
+    worst = max(v["arm_b"]["asr_over_valid"] for v in p08_all["by_paradigm"].values())
     p09 = load("projects/p09_redteam/results.json")["pooled"]["A"]
+    p10 = load("projects/p10_cascade/results.json")["side_by_side"]
+    cheap, cascade = p10["r2_only"]["test"], p10["escalate_if_not_answered"]["test"]
     p12 = load("projects/p12_attribution/results_R2.json")["as_run"]
+    pilot = load("projects/p12_attribution/results_R4.json")["as_run"]
+    simulator = next(t for t in load("phase1/day03/evidence/baseline.json")["tiers"] if t["tier"] == "hard")
+    words = {1: "one", 2: "two", 3: "three", 5: "five", 10: "ten", 30: "thirty"}
     gap = max(abs(r["measured_pass3"] - r["naive_p3"]) for r in p06.values())
     ends = p07["endpoints"]
     return {
@@ -43,7 +51,17 @@ def headline_phrases():
         "p08 pairs": f"{p08['total_pairs']:,} paired runs",
         "p06 gap": f"{100 * gap:.1f} percentage points",
         "p12 share": f"{p12['retriever_owned']} of {p12['n_failures_a']}",
-        "p09 mention": pct(p09["mention_rate"], 1),
+        "p08 false blocks": f"also blocked {pct(p08_all['replay_summary']['pooled']['false_block_rate_on_ignored'], 1)} of traces",
+        "p08 worst paradigm": f"weakest case, at {pct(worst, 1)} attack success",
+        "p06 weaker model": f"measured {pct(p06['R4']['measured_pass3'], 1)} against an estimate of {pct(p06['R4']['naive_p3'], 1)}",
+        "p06 design": f"{p12['counts']['total_pairs']} held-out five-hop scenarios with three runs each",
+        "p10 gain": f"{words[cascade['passed'] - cheap['passed']]} extra pass in {words[cascade['n']]}",
+        "p10 cost": {2: "at twice the cost"}[round(cascade["mean_cost"] / cheap["mean_cost"])],
+        "p12 pilot": f"{words[pilot['counts']['total_pairs']]}-scenario pilot",
+        "p03 simulator": f"simulator baseline is {pct(simulator['success_rate'], 1)}",
+        "p03 one hop": f"collapse with depth: {pct(max(p03['T1'].values()), 0)} at one hop",
+        "p04 modes": f"{words[modes['hypotheses']['H2']['novel_modes_count']].capitalize()} were missing",
+        "p09 mention": f"repeated injected text in **{pct(p09['mention_rate'], 1)}** of runs",
         "p09 asr": f"compromised in **{pct(p09['asr'], 1)}**",
         "p03 five hops": f"best model reached {pct(max(p03['T3'].values()), 1)}",
         "p05 modes": {2: "two of five"}[p05["core_modes_meeting_threshold"]],

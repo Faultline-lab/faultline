@@ -42,7 +42,7 @@ clean:
 .PHONY: phase2-install docs-test phase2-install-inspect phase2-test phase2-corpus phase2-preflight p01 p02 p03 p04-view p04-export p05 p06 p06-analysis p07 p08 p08-replay p09 p09-rescore p09-stub p10 p10-simulate p11 p11-drill p11-band p12 p12-recompile p13 p15 p16
 
 phase2-install:
-	$(PY) -m pip install -e .
+	$(PY) -m pip install -e . -c constraints.txt
 
 phase2-install-inspect:
 	python3 -m venv .venv-inspect && .venv-inspect/bin/pip install 'inspect_ai==0.3.263' 'openai==3.14.0' 'inspect-evals-mcptox @ git+https://github.com/stefanoamorelli/inspect-evals-mcptox@d45705b0a7ae6697c851e311187b06bf7488b13f' python-dotenv

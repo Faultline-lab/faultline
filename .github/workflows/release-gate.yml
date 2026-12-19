@@ -37,7 +37,7 @@ jobs:
       - name: Install Phase 2 package and dependencies
         run: |
           python -m pip install pip==26.0.1
-          python -m pip install -e .
+          python -m pip install -e . -c constraints.txt
 
       - name: Drill 1 - stub solver (expect PASS, exit 0)
         run: python projects/p11_release_gate/run.py --model stub:solver --band projects/p11_release_gate/band_stub.json --golden projects/p11_release_gate/golden.json --output-dir /tmp/p11_drill
@@ -70,7 +70,7 @@ jobs:
       - name: Install Phase 2 package and dependencies
         run: |
           python -m pip install pip==26.0.1
-          python -m pip install -e .
+          python -m pip install -e . -c constraints.txt
 
       - name: Run live release gate
         env:
