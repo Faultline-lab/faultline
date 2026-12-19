@@ -81,7 +81,7 @@ def render_incident_narrative(
         f"`{stability['unique_trace_digests']}`. Cross-process stable: "
         f"**{stability['cross_process_stable']}**.",
         "",
-        "From the repository root:",
+        "From `phase1/`:",
         "",
         "```bash",
         "python day23/scripts/replay_once.py --scenario day23/evidence/cascade_scenario.json",

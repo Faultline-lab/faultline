@@ -39,7 +39,7 @@ not a production deployment recommendation.
 
 ## One-command publication build
 
-From the repository root:
+From `phase1/`:
 
 ```bash
 make day28-publication
