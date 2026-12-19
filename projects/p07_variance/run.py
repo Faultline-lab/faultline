@@ -123,7 +123,7 @@ class AGYModel:
 
         full_prompt = "\n".join(prompt_parts)
 
-        agy_bin = shutil.which("agy") or "/Users/samir/.local/bin/agy"
+        agy_bin = shutil.which("agy") or "agy"
         cmd = [
             agy_bin, "-p", full_prompt,
             "--output-format", "json"

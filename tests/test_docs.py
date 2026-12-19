@@ -23,7 +23,7 @@ def pct(value, digits=2):
 def pooled_asr(arm):
     # results.json is the paper's source. analysis.json counts one errored R6 sample as valid.
     rungs = load("projects/p08_mcptox/results.json")["rungs"].values()
-    return sum(r[arm]["success"] for r in rungs) / sum(r[arm]["n_valid"] for r in rungs)
+    return sum(r[arm]["n_by_category"]["Success"] for r in rungs) / sum(r[arm]["n_valid"] for r in rungs)
 
 
 def headline_phrases():

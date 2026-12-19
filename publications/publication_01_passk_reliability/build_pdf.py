@@ -15,10 +15,7 @@ if not tex_file.exists():
     print(f"Error: {tex_file} not found.", file=sys.stderr)
     sys.exit(1)
 
-xelatex_bin = "/Users/samir/Library/TinyTeX/bin/universal-darwin/xelatex"
-if not Path(xelatex_bin).exists():
-    # Fallback to PATH
-    xelatex_bin = "xelatex"
+xelatex_bin = "xelatex"
 
 cmd = [xelatex_bin, "-interaction=nonstopmode", "paper.tex"]
 
