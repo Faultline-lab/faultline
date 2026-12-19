@@ -168,7 +168,7 @@ That wording is narrower than a promise of “self-healing AI,” and more usefu
 
 ## Reproduce and audit
 
-From the repository root:
+From `phase1/`:
 
 ```bash
 make day28-publication

@@ -18,7 +18,7 @@ committed evidence refers to those paths.
 | Does fallback preserve availability without preserving quality? | **Availability 0.6667 → 1.0 while strict quality among answers 1.0 → 0.75** | [result](day21/evidence/availability_quality_comparison.json) · [script](day21/scripts/make_evidence.py) | `make day21-q4` |
 | Which reference cascade policy wins on correct success, cost, and latency? | **Reference P4: success 0.9325, mean cost 1.4656, p95 latency 50.0** | [result](day24/evidence/policy_comparison.json) · [script](day24/scripts/make_evidence.py) | `make day24-q5` |
 | Do incident fixes fail before and stay fixed afterward? | **2 incidents replay red → green; Checkpoint 25 passes** | [result](day25/evidence/checkpoint_25.json) | `make day25-postmortems` |
-| Does the complete repository gate pass? | **433 tests collected and passed** | [result](day26/evidence/test_report.json) | `make reproduce` |
+| Does the frozen Day 01 to 27 test gate pass? | **433 tests collected and passed** | [result](day26/evidence/test_report.json) | `make reproduce` |
 <!-- RESULTS:END -->
 
 ## Method
@@ -43,7 +43,8 @@ make reproduce         # the full gate
 make container-reproduce
 ```
 
-One module at a time: `make -C phase1 test-day24`.
+One module at a time: `make -C phase1 test-day24`. Commands inside the module documents run from
+`phase1/`.
 
 [REPRODUCE.md](REPRODUCE.md) is the frozen cold-start procedure for release `v0.27.0-rc1`. It clones
 the original repository at that tag.

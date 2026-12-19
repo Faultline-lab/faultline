@@ -71,7 +71,7 @@ case, at 10.9% attack success, and attackers who adapt to the contract are untes
 
 Teams often estimate the chance of *k* successes in a row as (pass@1)<sup>k</sup>. We tested that on
 150 held-out five-hop scenarios with three runs each, graded by a deterministic oracle. At k = 3 the
-estimate was within 2.5 points on both models. That gap still matters for the weaker one, which
+estimate was within 2.5 points on two models. That gap still matters for the weaker one, which
 measured 2.6% against an estimate of 0.7%. The data also cannot rule out a small correlation that
 would matter by k = 8.
 

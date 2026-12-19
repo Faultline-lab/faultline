@@ -1,5 +1,7 @@
 .git
 .venv
+.venv-inspect
+.env
 **/__pycache__
 **/.pytest_cache
 **/*.pyc

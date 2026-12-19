@@ -57,7 +57,7 @@ DECISIONS.md      D-014 … D-019
 ## Quickstart
 
 ```bash
-# from repo root, after `make venv`:
+# from phase1/, after `make venv`:
 python day03/scripts/build_baseline.py        # rebuild baseline.json + figure (~1s)
 python day03/scripts/attack_mislabeled.py     # the mislabeled-input attack
 python -m pytest day03/tests/ -q              # 19 tests incl. the repro gate

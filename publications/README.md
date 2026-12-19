@@ -10,7 +10,7 @@ peer reviewed.
 **Title:** [Multi-Trial Reliability and Failure Concentration in Multi-Hop AI Agents: Grounding Collapse, Failure Taxonomy, and Evaluator Calibration](publication_01_passk_reliability/paper.md)  
 **Subtitle:** *Grounding Collapse, Failure Taxonomy, and Evaluator Calibration*  
 **Author:** Samir Sawarkar  
-**Summary:** Controlled empirical test of the independence assumption $\text{pass}^k = (\text{pass@1})^k$ on 150 held-out hard 5-hop retrieval scenarios executed across $k=3$ repetitions ($1,350$ runs total) graded by a deterministic dual-condition oracle.
+**Summary:** Controlled empirical test of the independence assumption $\text{pass}^k = (\text{pass@1})^k$ on 150 held-out hard 5-hop retrieval scenarios executed across $k=3$ repetitions on two models (900 runs), graded by a deterministic dual-condition oracle. A third model's 450 runs failed at the provider and are excluded.
 
 - **PDF:** [publications/publication_01_passk_reliability/paper.pdf](publication_01_passk_reliability/paper.pdf)
 - **Source:** [publications/publication_01_passk_reliability/paper.md](publication_01_passk_reliability/paper.md)
