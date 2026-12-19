@@ -43,8 +43,9 @@ make reproduce         # the full gate
 make container-reproduce
 ```
 
-One module at a time: `make -C phase1 test-day24`. Commands inside the module documents run from
-`phase1/`.
+One module at a time: `make -C phase1 test-day24`. In the module documents, commands
+that name a `dayNN/` path or a `make` target run from `phase1/`. The others run from that module's
+own folder.
 
 [REPRODUCE.md](REPRODUCE.md) is the frozen cold-start procedure for release `v0.27.0-rc1`. It clones
 the original repository at that tag.
