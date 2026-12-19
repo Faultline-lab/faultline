@@ -342,7 +342,7 @@ def convert_draft_to_paper_tex(paper_md: str, bib_dict: Dict[str, Dict[str, str]
 \author{
   \textbf{Samir Sawarkar}\\
   FAULTLINE AI Reliability Engineering\\
-  \texttt{samir@faultline.ai}\\
+  \texttt{samir@faultline-labs.com}\\
   \url{https://github.com/samirsawarkar/faultline-ai-reliability}
 }
 \date{September 2026}
@@ -495,7 +495,7 @@ This directory contains the complete publication package for the FAULTLINE Proje
 ## Paper Details
 
 - **Title:** Is pass^k = (pass@1)^k? Testing the Independence Assumption for Repeated Agent Executions on a Controlled Multi-Hop Benchmark
-- **Author:** Samir Sawarkar (`samir@faultline.ai`)
+- **Author:** Samir Sawarkar (`samir@faultline-labs.com`)
 - **Target Venue:** arXiv / AI Evaluation Methodology Track
 - **Status:** Complete & Reproducible
 

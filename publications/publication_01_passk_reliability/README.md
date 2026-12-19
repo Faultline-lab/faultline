@@ -5,9 +5,15 @@ This directory contains the complete publication package for the FAULTLINE Proje
 ## Paper Details
 
 - **Title:** Multi-Trial Reliability and Failure Concentration in Multi-Hop AI Agents: Grounding Collapse, Failure Taxonomy, and Evaluator Calibration
-- **Author:** Samir Sawarkar (`samir@faultline.ai`)
+- **Author:** Samir Sawarkar (`samir@faultline-labs.com`)
 - **Target Venue:** arXiv / AI Evaluation Methodology Track
 - **Status:** Complete & Reproducible
+
+## Correction, December 2026
+
+The September version said hypothesis H1 was confirmed. That tested a reworded claim, that accuracy falls
+with depth. Under the registered wording, which compares five-hop accuracy with the simulator baseline,
+H1 is falsified. No measured value changed. The author's email address was also corrected.
 
 ## Overview & Core Results
 
