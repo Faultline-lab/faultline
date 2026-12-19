@@ -25,6 +25,11 @@ laya = [
     "laya",
 ]
 
+[tool.pytest.ini_options]
+pythonpath = ["."]
+addopts = "--import-mode=importlib"
+testpaths = ["tests"]
+
 [tool.setuptools.packages.find]
 include = ["faultline_p2*"]
 

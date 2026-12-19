@@ -16,7 +16,7 @@ REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 
 
 def test_agreement_with_day14_stats_verification():
-    stats_ev_path = REPO_ROOT / "day14" / "evidence" / "stats_verification.json"
+    stats_ev_path = REPO_ROOT / "phase1" / "day14" / "evidence" / "stats_verification.json"
     with open(stats_ev_path, "r", encoding="utf-8") as f:
         ev = json.load(f)
 
@@ -47,7 +47,7 @@ def test_agreement_with_day14_stats_verification():
 
 
 def test_agreement_with_day14_paired_comparison():
-    paired_ev_path = REPO_ROOT / "day14" / "evidence" / "paired_comparison.json"
+    paired_ev_path = REPO_ROOT / "phase1" / "day14" / "evidence" / "paired_comparison.json"
     with open(paired_ev_path, "r", encoding="utf-8") as f:
         ev = json.load(f)
 

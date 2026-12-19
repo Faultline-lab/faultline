@@ -21,13 +21,14 @@ RUN apt-get update \
 
 RUN python -m pip install --no-cache-dir "pip==${PIP_VERSION}"
 
-COPY requirements.txt .
+COPY phase1/requirements.txt .
 RUN python -m pip install --no-cache-dir -r requirements.txt
 
 RUN useradd --create-home --uid 10001 faultline
 COPY --chown=faultline:faultline . .
 RUN chown faultline:faultline /workspace
 USER faultline
+WORKDIR /workspace/phase1
 
 # A successful image build is itself a clean-room reproduction gate.
 RUN make PY=python reproduce

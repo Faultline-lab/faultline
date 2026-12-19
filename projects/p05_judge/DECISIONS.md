@@ -74,7 +74,7 @@ The single-pass empirical test reveals a fundamental boundary in LLM reliability
 ## 5. Rogan-Gladen Prevalence Corrections
 Downstream Phase 2 modules must not use naive rater frequencies. The Rogan-Gladen estimator is calibrated as:
 $$\hat{P}_{\text{adj}} = \frac{\hat{P}_{\text{obs}} + \text{TNR} - 1}{\text{TPR} + \text{TNR} - 1}$$
-Using the measured test sensitivity ($\text{TPR}$) and specificity ($\text{TNR}$) matrices in [`projects/p05_judge/results.json`](file:///Volumes/SamirDrive/Development/FAULTLINE/projects/p05_judge/results.json), future automated runs will correct observed evaluator frequencies to true population prevalence.
+Using the measured test sensitivity ($\text{TPR}$) and specificity ($\text{TNR}$) matrices in [`projects/p05_judge/results.json`](../../projects/p05_judge/results.json), future automated runs will correct observed evaluator frequencies to true population prevalence.
 
 ---
 
@@ -83,7 +83,7 @@ Using the measured test sensitivity ($\text{TPR}$) and specificity ($\text{TNR}$
 - **Tokens Ingested**: 28,113 prompt tokens
 - **Tokens Emitted**: 68,948 completion tokens
 - **Total Cost**: **$0.0352 USD** ($< 0.4\%$ of budget cap)
-- **Spend Ledger**: Recorded in [`projects/p05_judge/ledger.jsonl`](file:///Volumes/SamirDrive/Development/FAULTLINE/projects/p05_judge/ledger.jsonl).
+- **Spend Ledger**: Recorded in [`projects/p05_judge/ledger.jsonl`](../../projects/p05_judge/ledger.jsonl).
 
 ---
 

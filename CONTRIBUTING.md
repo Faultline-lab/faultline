@@ -24,11 +24,19 @@ make reproduce-fast
 Run the focused day suite while iterating, then run the full gate before review:
 
 ```bash
-make test-day25
+make -C phase1 test-day25
 make reproduce
 ```
 
-Use the day target that owns your change; Day 25 is only an example.
+Use the module target that owns your change; Day 25 is only an example. For Phase 2, run
+`make phase2-test`. After editing documentation, run `make docs-test`.
+
+## Replicating a result
+
+Replications are the most useful contribution, and a result that disagrees with ours counts as much
+as one that agrees. Open a
+[replication report](https://github.com/Faultline-lab/faultline/issues/new?template=replication.yml)
+with the commit, the command, the model and endpoint, the number of runs, and your interval.
 
 ## Evidence required by change type
 

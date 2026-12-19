@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1800 440" width="360" height="88" role="img" aria-label="FAULTLINE">
+  <g transform="translate(-66,-74) scale(0.485)">
+    <path fill="#a6a6a6" d="M181 771 343 690 365 701 220 771 495 936 482 950ZM905 690 1063 776 590 1018 529 979 539 965 591 996 1024 776 884 701Z"/>
+    <path fill="#6b6b6b" d="M183 603 369 510 391 522 225 603 549 780 624 743 592 781 549 802ZM875 505 1068 603 678 799 699 766 1026 603 853 515Z"/>
+    <path fill="#262626" d="M627 187 1057 414 732 573 801 612 529 979 506 965 760 618 657 563 720 491 990 398 971 388 699 471 603 575 636 594 579 620 183 415Z"/>
+  </g>
+  <text x="560" y="292" fill="#262626" font-family="'Albert Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="206" font-weight="700" letter-spacing="14">FAULTLINE</text>
+</svg>
