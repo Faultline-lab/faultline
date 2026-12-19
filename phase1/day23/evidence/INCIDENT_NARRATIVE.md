@@ -51,7 +51,7 @@ The trace contains **16** closed spans, including **3** complete error spans. Pa
 
 The incident was replayed **20** times in-process and under four different Python hash seeds. Unique incident digests: `['fb9daf3e3af8c5b43fce756ca9ac9eee7ee9171d463beeef07d5af11a428d5ce']`; unique trace digests: `['43e5f00f758a61e1b80f7b75fb69c4b7a993ca51a04668fdbd8c3f92a450e40e']`. Cross-process stable: **True**.
 
-From the repository root:
+From `phase1/`:
 
 ```bash
 python day23/scripts/replay_once.py --scenario day23/evidence/cascade_scenario.json

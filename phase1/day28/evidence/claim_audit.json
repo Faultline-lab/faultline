@@ -1754,7 +1754,7 @@
   },
   "passed": true,
   "publication_artifacts": {
-    "article_sha256": "53b6ff1eef8571a08d71fee71a29e374ce6202ec15cf27a5a6f3dee17485d653",
+    "article_sha256": "d388c97af63b3d14056ab7d6b34529effe860298dfa471034d26a264188ceb29",
     "caption_sheet_sha256": "c6f0f40b2d9cf760a4d7f5caffb224110c0aee626c8afb532602794be2ef145a",
     "claim_ledger_sha256": "095df998ce4e72eff0469e5accc2ea2e4cb6d272768cfaecc2afd3e761f96af4",
     "figure_spec_sha256": "74636dfc049282118430435ab787a137b4733ccfc5a4059959d9ba880f0d970d"
