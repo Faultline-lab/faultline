@@ -6,11 +6,11 @@ REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 
 PAIRS = [
     (
-        REPO_ROOT / "day01" / "faultline" / "oracle.py",
+        REPO_ROOT / "phase1" / "day01" / "faultline" / "oracle.py",
         REPO_ROOT / "faultline_p2" / "oracle" / "_day01_oracle.py",
     ),
     (
-        REPO_ROOT / "day01" / "faultline" / "env.py",
+        REPO_ROOT / "phase1" / "day01" / "faultline" / "env.py",
         REPO_ROOT / "faultline_p2" / "env" / "_day01_env.py",
     ),
 ]

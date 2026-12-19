@@ -29,3 +29,6 @@ jobs:
 
       - name: Run Phase 2 test suite
         run: pytest tests/phase2 -q
+
+      - name: Check README numbers and documentation links
+        run: pytest tests/test_docs.py -q

@@ -21,7 +21,7 @@
 - **What was rejected**: Spending budget on redundant baseline sweeps.
 
 ### D5: Centralized Model Ladder in models.json
-- **Decision**: Created [`faultline_p2/models.json`](file:///Volumes/SamirDrive/Development/FAULTLINE/faultline_p2/models.json) as the single source of truth for ladder rungs R1–R6 (model endpoints, provider `aicredits`, token pricing), and refactored `faultline_p2/config.py` to load from it.
+- **Decision**: Created [`faultline_p2/models.json`](../../faultline_p2/models.json) as the single source of truth for ladder rungs R1–R6 (model endpoints, provider `aicredits`, token pricing), and refactored `faultline_p2/config.py` to load from it.
 - **Why**: Divergence between central config and runner-specific tables caused pricing quote drift in prior projects.
 - **What was rejected**: Modifying frozen project runners (`p06_passk/run.py`, `p12_attribution/run.py`); duplicate tables are retained and documented as technical debt.
 

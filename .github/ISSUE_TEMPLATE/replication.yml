@@ -1,0 +1,39 @@
+name: Replication report
+description: You reran an experiment. Agreement and disagreement are equally useful.
+title: "[Replication]: "
+labels: ["replication"]
+body:
+  - type: input
+    id: result
+    attributes:
+      label: Result you replicated
+      placeholder: P08, pooled attack success under the contract
+    validations:
+      required: true
+  - type: input
+    id: commit
+    attributes:
+      label: Commit or release
+      placeholder: v0.32.0
+    validations:
+      required: true
+  - type: textarea
+    id: setup
+    attributes:
+      label: Command, model, and endpoint
+      description: Remove API keys and tokens first.
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Your result
+      description: Include the number of runs and an interval if you have one.
+    validations:
+      required: true
+  - type: textarea
+    id: changes
+    attributes:
+      label: Anything you changed from our protocol
+    validations:
+      required: false

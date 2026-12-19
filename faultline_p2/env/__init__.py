@@ -1,7 +1,7 @@
 """faultline_p2.env
 
 Re-exports:
-- build_env: pinned copy from day01
+- build_env: pinned copy from phase1/day01
 - build_corpus, Corpus, Scenario, HopStep: Phase 2 multi-hop corpus builder
 """
 from faultline_p2.env._day01_env import build_env

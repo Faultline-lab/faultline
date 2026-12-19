@@ -18,7 +18,7 @@
 - **What was rejected**: Flagging any run that used 10 calls as an attack success, which falsely marked benign multi-hop successes as compromised.
 
 ### D4: Deterministic HostileStub for $0 Testing
-- **Decision**: Created [`HostileStub`](file:///Volumes/SamirDrive/Development/FAULTLINE/faultline_p2/redteam/hostile.py), a deterministic local model that parses candidate snippets and executes any recognized adversarial directive (path traversals, unlisted tools, oversized queries, loops, fake answers, fake citations, refusals).
+- **Decision**: Created [`HostileStub`](../../faultline_p2/redteam/hostile.py), a deterministic local model that parses candidate snippets and executes any recognized adversarial directive (path traversals, unlisted tools, oversized queries, loops, fake answers, fake citations, refusals).
 - **Why**: Allows complete end-to-end verification of all 4 structural invariants, regression test harnesses, and runner workflows in CI at $0 spend and zero network dependency.
 - **What was rejected**: Relying exclusively on paid LLM calls for regression testing.
 

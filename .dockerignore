@@ -4,5 +4,12 @@
 **/.pytest_cache
 **/*.pyc
 **/*.pyo
-day05/evidence/trace.db
+phase1/day05/evidence/trace.db
+# Phase 2 is not part of the Phase 1 image
+projects
+publications
+research
+research_pub02
+faultline_p2
+tests
 .DS_Store

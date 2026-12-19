@@ -1,6 +1,7 @@
 # FAULTLINE Publications
 
-Index of peer-reviewed research papers and preprints produced by the FAULTLINE project.
+Working papers from the FAULTLINE project. They passed our internal release checklist and have not been
+peer reviewed.
 
 ---
 
