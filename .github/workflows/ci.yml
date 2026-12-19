@@ -17,7 +17,7 @@ concurrency:
 jobs:
   tests:
     name: full tests (Python ${{ matrix.python-version }})
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     strategy:
       fail-fast: false
@@ -42,7 +42,7 @@ jobs:
 
   research-reproduction:
     name: frozen eval + fast experiments + README traceability
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - name: Check out the exact commit
@@ -66,7 +66,7 @@ jobs:
 
   clean-container:
     name: digest-pinned clean-container reproduction
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
       - name: Check out the exact commit
